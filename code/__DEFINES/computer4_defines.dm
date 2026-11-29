@@ -1,3 +1,5 @@
+// Peripherals, update tgui/packages/tgui/interfaces/Terminal/index.tsx if you add any new ones
+// If you CBA making a component for the above, ping Rimi on discord.
 #define PERIPHERAL_TYPE_WIRELESS_CARD "WNET_ADAPTER"
 #define PERIPHERAL_TYPE_CARD_READER "ID_SCANNER"
 #define PERIPHERAL_TYPE_PRINTER "LAR_PRINTER"

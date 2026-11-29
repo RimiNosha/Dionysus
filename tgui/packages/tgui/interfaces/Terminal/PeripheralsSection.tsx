@@ -8,7 +8,8 @@
 import { useCallback } from 'react';
 
 import { useBackend } from '../../backend';
-import { Button, Section } from '../../components';
+import { Section } from '../../components';
+import { IdSlot } from './peripherals/IdSlot';
 import type { PeripheralData, TerminalData } from './types';
 
 interface PeripheralsSectionProps {
@@ -25,29 +26,11 @@ export const PeripheralsSection = (props: PeripheralsSectionProps) => {
     [act],
   );
 
+  const card = peripherals[0]!!;
+
   return (
     <Section fitted>
-      {peripherals.map((peripheral) => {
-        return (
-          <Button
-            key={peripheral.kind}
-            icon={peripheral.icon}
-            fontFamily={peripheral.clown ? 'Comic Sans MS' : 'Consolas'}
-            color={!peripheral.disabled && peripheral.color}
-            disabled={peripheral.disabled}
-            onClick={() => handlePeripheralClick(peripheral)}
-          >
-            {peripheral.label}
-          </Button>
-        );
-      })}
-      <Button
-        icon="repeat"
-        style={{ right: 0, position: 'absolute' }}
-        onClick={() => act('restart')}
-        my={0.25}
-        tooltip="Restart"
-      />
+      <IdSlot disabled={card.disabled} />
     </Section>
   );
 };

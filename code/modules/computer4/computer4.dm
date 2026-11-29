@@ -73,9 +73,15 @@ TYPEINFO_DEF(/obj/machinery/computer4)
 	var/datum/looping_sound/computer/soundloop
 
 	/// Set to TRUE during restart, prevents inputting commands.
-	var/rebooting = FALSE
+	var/blocking_input = FALSE
 
 	is_mouseover_interactable = TRUE
+
+	// Used as a "spinning" loading wheel during boot and program load.
+	var/load_char = "-"
+
+	var/contrast = 100
+	var/brightness = 100
 
 /obj/machinery/computer4/Initialize(mapload)
 	. = ..()
@@ -306,7 +312,7 @@ TYPEINFO_DEF(/obj/machinery/computer4)
 
 	switch(action)
 		if("text")
-			if(rebooting || !operating_system?.active_program || !params["value"])
+			if(blocking_input || !operating_system?.active_program || !params["value"])
 				return
 
 			operating_system.try_std_in(params["value"])
@@ -332,10 +338,36 @@ TYPEINFO_DEF(/obj/machinery/computer4)
 			return TRUE
 
 		if("restart")
+			if (blocking_input)
+				return TRUE
+
 			playsound(src, 'goon/sounds/button.ogg', 100)
 			reboot()
 			usr.animate_interact(src)
 			return TRUE
+
+		if("power")
+			playsound(src, 'goon/sounds/button.ogg', 100)
+
+			if (blocking_input)
+				boot()
+			else
+				turn_off() // DO NOT CONFUSE THIS FOR SHUTDOWN, OH GOD WHY BYOND
+
+			usr.animate_interact(src)
+			return TRUE
+
+		if("contrast")
+			var/value = params["value"]
+			if (!isnum(value) || value > 115 || value < 0)
+				return TRUE
+			contrast = value
+
+		if("brightness")
+			var/value = params["value"]
+			if (!isnum(value) || value > 200 || value < 0)
+				return TRUE
+			brightness = value
 
 /// Get the history entry at a certain index. Returns null if the index is out of bounds or the ckey is null. Will return an empty string for length+1
 /obj/machinery/computer4/proc/get_history(ckey, index)
@@ -421,22 +453,64 @@ TYPEINFO_DEF(/obj/machinery/computer4)
 
 	SStgui.update_uis(src)
 
-/obj/machinery/computer4/proc/reboot()
-	if(rebooting)
+/obj/machinery/computer4/proc/turn_off()
+	if(blocking_input)
 		return
+
+	blocking_input = TRUE
 
 	if(operating_system)
 		set_operating_system(null)
 
-	text_buffer = "Rebooting system...\n"
+	text_buffer = ""
 
 	tgui_input_history = list()
 	tgui_input_index = list()
 
-	addtimer(CALLBACK(src, PROC_REF(finish_reboot)), 5 SECONDS)
+/obj/machinery/computer4/proc/reboot()
+	if(blocking_input)
+		return
 
-/obj/machinery/computer4/proc/finish_reboot()
-	rebooting = FALSE
+	blocking_input = TRUE
+
+	if(operating_system)
+		set_operating_system(null)
+
+	tgui_input_history = list()
+	tgui_input_index = list()
+
+	boot()
+
+/obj/machinery/computer4/proc/boot()
+	text_buffer = "Starting... "
+	addtimer(CALLBACK(src, PROC_REF(loading_dial)), 1 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(loading_dial)), 2 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(loading_dial)), 3 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(loading_dial)), 4 SECONDS)
+	addtimer(CALLBACK(src, PROC_REF(finish_boot)), 5 SECONDS)
+
+/obj/machinery/computer4/proc/loading_dial()
+	var/static/list/load_chars = list("-", "/", "\\", "|")
+	if (text_buffer[length(text_buffer)] in load_chars)
+		text_buffer[length(text_buffer)] = load_char
+	else
+		text_buffer += load_char
+
+/obj/machinery/computer4/proc/get_next_loading_dial()
+	switch(load_char)
+		if ("-")
+			load_char = "\\"
+		if ("\\")
+			load_char = "|"
+		if ("|")
+			load_char = "/"
+		else
+			load_char = "-"
+
+	return load_char
+
+/obj/machinery/computer4/proc/finish_boot()
+	blocking_input = FALSE
 	if(!is_operational || operating_system)
 		return
 

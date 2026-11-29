@@ -13,13 +13,15 @@ export type PeripheralData = {
   disabled?: BooleanLike;
   extraInfo?: Record<string, any>;
   icon: string;
-  kind: string;
+  kind: PeripheralKind;
   label: string;
 };
 
 export type TerminalData = {
   bgColor: string;
+  brightness: number;
   ckey: string;
+  contrast: number;
   fontColor: string;
   inputMode: InputMode;
   inputValue: string;
@@ -30,6 +32,12 @@ export type TerminalData = {
   terminalContent: string;
   windowName: string;
 };
+
+export enum PeripheralKind {
+  ID_SCANNER = 'ID_SCANNER',
+  LAR_PRINTER = 'LAR_PRINTER',
+  WNET_ADAPTER = 'WNET_ADAPTER',
+}
 
 export enum InputMode {
   DIRECT = 'direct',

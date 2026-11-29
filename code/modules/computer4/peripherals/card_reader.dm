@@ -16,11 +16,15 @@
 	UnregisterSignal(computer, COMSIG_PARENT_ATTACKBY)
 
 /obj/item/peripheral/card_reader/return_ui_data()
+	var/list/card_info = list("present" = !!inserted_card)
+
+	// RIMI TODO: Figure out what's worth doing here
+
 	return list(
 		"kind" = peripheral_type,
 		"label" = "Card Reader",
 		"icon" = "edit",
-		"extraInfo" = list("card" = !!inserted_card),
+		"card_info" = card_info,
 		"disabled" = !inserted_card,
 	)
 

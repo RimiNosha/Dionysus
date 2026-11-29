@@ -6,15 +6,17 @@
  * @license MIT
  */
 
+import { Dispatch, SetStateAction } from 'react';
+
 import { useBackend } from '../../backend';
-import { Stack } from '../../components';
+import { Icon, Knob, Stack } from '../../components';
 import { Window } from '../../layouts';
 import { PeripheralsSection } from './PeripheralsSection';
 import { TerminalOutputSection } from './TerminalSection';
 import type { TerminalData } from './types';
 
 export const Terminal = (props) => {
-  const { data } = useBackend<TerminalData>();
+  const { act, data } = useBackend<TerminalData>();
   const {
     bgColor,
     fontColor,
@@ -23,20 +25,43 @@ export const Terminal = (props) => {
     peripherals,
     terminalContent,
     windowName,
+    brightness,
+    contrast,
   } = data;
 
   return (
-    <Window theme="retro-dark" title={windowName} width={670} height={500}>
+    <Window theme="ibm" title={windowName} width={760} height={655}>
       <Window.Content fontFamily="Consolas">
         <Stack vertical fill>
           <Stack.Item grow>
-            <TerminalOutputSection
-              bgColor={bgColor}
-              fontColor={fontColor}
-              inputMode={inputMode}
-              inputValue={inputValue}
-              terminalContent={terminalContent}
-            />
+            <Stack>
+              <Stack.Item>
+                <TerminalOutputSection
+                  bgColor={bgColor}
+                  fontColor={fontColor}
+                  inputMode={inputMode}
+                  inputValue={inputValue}
+                  terminalContent={terminalContent}
+                  brightness={brightness}
+                  contrast={contrast}
+                />
+              </Stack.Item>
+              <Stack.Item>
+                <Stack vertical>
+                  <PowerButtons />
+                  <Stack.Item>
+                    <TerminalDials
+                      brightness={brightness}
+                      setBrightness={(value) =>
+                        act('brightness', { value: value })
+                      }
+                      contrast={contrast}
+                      setContrast={(value) => act('contrast', { value: value })}
+                    />
+                  </Stack.Item>
+                </Stack>
+              </Stack.Item>
+            </Stack>
           </Stack.Item>
           <Stack.Item>
             <PeripheralsSection peripherals={peripherals} />
@@ -44,5 +69,73 @@ export const Terminal = (props) => {
         </Stack>
       </Window.Content>
     </Window>
+  );
+};
+
+const TerminalDials = (props: {
+  brightness: number;
+  contrast: number;
+  setBrightness: Dispatch<SetStateAction<number>>;
+  setContrast: Dispatch<SetStateAction<number>>;
+}) => {
+  return (
+    <>
+      <Icon name="adjust" />
+      <Knob
+        size={1.25}
+        color={'black'}
+        value={props.contrast}
+        unit="%"
+        minValue={0}
+        maxValue={115} // Things stop looking natural above 115
+        step={5}
+        stepPixelSize={10}
+        onDrag={(_, value) => {
+          props.setContrast(value);
+        }}
+      />
+      <Icon name="sun" />
+      <Knob
+        size={1.25}
+        color={'black'}
+        value={props.brightness}
+        unit="%"
+        minValue={0}
+        maxValue={200}
+        step={5}
+        stepPixelSize={10}
+        onDrag={(_, value) => {
+          props.setBrightness(value);
+        }}
+      />
+    </>
+  );
+};
+
+const PowerButtons = (props) => {
+  const { act } = useBackend();
+  return (
+    <>
+      <div className="pwr-button" onClick={() => act('power')}>
+        <div className="pwr-button-outer">
+          <div className="pwr-button-inner">
+            <Icon name="power-off" size="3" />
+          </div>
+        </div>
+      </div>
+      <div
+        className="pwr-button"
+        style={{
+          width: '20px',
+          height: '20px',
+          marginLeft: 'auto',
+          marginTop: '5px',
+        }}
+      >
+        <div className="pwr-button-outer">
+          <div className="pwr-button-inner" />
+        </div>
+      </div>
+    </>
   );
 };
