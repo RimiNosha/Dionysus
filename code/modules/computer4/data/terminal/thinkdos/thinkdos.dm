@@ -95,6 +95,10 @@
 	if(.)
 		handle_command_queue()
 
+/datum/c4_file/terminal_program/operating_system/thinkdos/clean_up()
+	. = ..()
+	if (current_user)
+		logout()
 
 /datum/c4_file/terminal_program/operating_system/thinkdos/proc/handle_command_queue()
 	while(LAZYLEN(queued_commands)) //hmm...
